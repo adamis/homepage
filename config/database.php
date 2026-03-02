@@ -1,11 +1,23 @@
 <?php
 /**
  * Configuração de conexão com o banco de dados MySQL
- * Detecta automaticamente ambiente local ou Hostinger
+ * Credenciais carregadas de config/env.php (não versionado)
  */
 
-// Detecta ambiente: local (XAMPP/desenvolvimento) ou produção (Hostinger)
-function isLocalEnvironment(): bool {
+function _homepage_loadEnv(): array {
+    $path = __DIR__ . '/env.php';
+    if (!file_exists($path)) {
+        $example = __DIR__ . '/env.example.php';
+        die(
+            "<h2>Configuração ausente</h2>" .
+            "<p>O arquivo <code>config/env.php</code> não foi encontrado.</p>" .
+            "<p>Copie <code>config/env.example.php</code> para <code>config/env.php</code> e preencha com suas credenciais.</p>"
+        );
+    }
+    return require $path;
+}
+
+function _homepage_isLocalEnvironment(): bool {
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $serverAddr = $_SERVER['SERVER_ADDR'] ?? '';
     return (
@@ -15,34 +27,19 @@ function isLocalEnvironment(): bool {
     );
 }
 
-if (isLocalEnvironment()) {
-    // Ambiente LOCAL - MySQL em 192.168.0.184
-    return [
-        'host' => '192.168.0.184',
-        'port' => 3306,
-        'database' => 'homepage',
-        'username' => 'root',  // Ajuste se usar outro usuário
-        'password' => 'A1s2d3f4g5@#$',
-        'charset' => 'utf8mb4',
-        'options' => [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
-    ];
-} else {
-    // Ambiente HOSTINGER - Produção
-    return [
-        'host' => 'localhost',
-        'port' => 3306,
-        'database' => 'u110440434_homepage',
-        'username' => 'u110440434_homepage',  // Ajuste conforme painel Hostinger
-        'password' => 'g*RiAg4Mf',
-        'charset' => 'utf8mb4',
-        'options' => [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
-    ];
-}
+$env = _homepage_loadEnv();
+$dbConfig = _homepage_isLocalEnvironment() ? $env['db_local'] : $env['db_prod'];
+
+return [
+    'host' => $dbConfig['host'],
+    'port' => $dbConfig['port'] ?? 3306,
+    'database' => $dbConfig['database'],
+    'username' => $dbConfig['username'],
+    'password' => $dbConfig['password'],
+    'charset' => $dbConfig['charset'] ?? 'utf8mb4',
+    'options' => [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]
+];
