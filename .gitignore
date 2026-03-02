@@ -1,5 +1,5 @@
-# Config local (descomente se usar arquivo separado para credenciais)
-# config/database.local.php
+# Credenciais e dados sigilosos - NUNCA versionar
+config/env.php
 
 # IDE
 .idea/

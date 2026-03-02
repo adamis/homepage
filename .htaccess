@@ -7,8 +7,8 @@
 # Segurança - não listar diretórios
 Options -Indexes
 
-# Proteger config (em produção, considere mover para fora do webroot)
-<FilesMatch "database\.php$">
+# Proteger arquivos de configuração com credenciais
+<FilesMatch "^(database|email|recaptcha|env\.example|env)\.php$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>

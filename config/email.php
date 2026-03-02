@@ -1,8 +1,15 @@
 <?php
 /**
- * Configuração da API de envio de email (email-sender-php)
- * Mesmo servidor/domínio - envia contatos para o email abaixo
+ * Configuração da API de envio de email (auth-service + email-sender-php)
+ * Credenciais carregadas de config/env.php (não versionado)
  */
+
+$envPath = __DIR__ . '/env.php';
+if (!file_exists($envPath)) {
+    die("Arquivo config/env.php não encontrado. Copie config/env.example.php para config/env.php");
+}
+$env = require $envPath;
+$emailConfig = $env['email'] ?? [];
 
 $isLocal = (
     (isset($_SERVER['HTTP_HOST']) && strpos($_SERVER['HTTP_HOST'], 'localhost') !== false) ||
@@ -10,9 +17,11 @@ $isLocal = (
 );
 
 return [
-    'api_url' => 'https://adamis.com.br/email-sender-php',
-    'auth_api_url' => $isLocal ? 'http://localhost/auth-service' : 'https://adamis.com.br/auth-service',
-    'username' => 'homepage',      // Usuário do email-sender-php (tabela users)
-    'password' => 'homepage1234@',   // Senha do usuário
-    'destinatario' => 'adamisstarling@gmail.com',
+    'api_url' => $emailConfig['api_url'] ?? 'https://adamis.com.br/email-sender-php',
+    'auth_api_url' => $isLocal
+        ? ($emailConfig['auth_api_url_local'] ?? 'http://localhost/auth-service')
+        : ($emailConfig['auth_api_url'] ?? 'https://adamis.com.br/auth-service'),
+    'username' => $emailConfig['username'] ?? '',
+    'password' => $emailConfig['password'] ?? '',
+    'destinatario' => $emailConfig['destinatario'] ?? '',
 ];
