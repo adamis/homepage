@@ -1,0 +1,14 @@
+# Config local (descomente se usar arquivo separado para credenciais)
+# config/database.local.php
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

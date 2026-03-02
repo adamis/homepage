@@ -1,0 +1,15 @@
+# adamis.com.br - Hostinger redireciona index para /homepage
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /homepage/
+</IfModule>
+
+# Segurança - não listar diretórios
+Options -Indexes
+
+# Proteger config (em produção, considere mover para fora do webroot)
+<FilesMatch "database\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
